@@ -1,0 +1,112 @@
+body {
+  margin: 0;
+  font-family: -apple-system, sans-serif;
+  background: #fafafa;
+  color: #333;
+}
+
+.container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.banner {
+  padding: 0.6rem 0.9rem;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.banner--error {
+  background: #fbe4e4;
+  border: 1px solid #cc4444;
+  color: #a33333;
+}
+
+.admin-card {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.class-card {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 15px;
+}
+
+.attendees-container {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+  padding: 10px;
+  background: #f4f6f8;
+  border-radius: 4px;
+}
+
+.attendee-pill {
+  background: #e1e4e8;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+input {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  margin-right: 10px;
+}
+
+button {
+  background: #0366d6;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0056b3;
+}
+
+.btn-small {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+.danger {
+  background: #d73a49;
+}
+
+.danger:hover {
+  background: #cb2431;
+}
+
+.text-danger {
+  color: #d73a49;
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-weight: bold;
+}

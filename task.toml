@@ -1,0 +1,41 @@
+schema_version = "1.1"
+
+[task]
+name = "fitclass/booking-logic-defects"
+description = "FitClass is a fitness class booking app whose capacity and revenue logic don't actually hold up. A class with one spot remaining rejects the booking that would fill it, because the comparison used should treat filling the very last spot as valid, not as exceeding capacity. A class fee like $19.99 drops a cent because the cent conversion uses Math.floor instead of proper rounding, and floating-point representation can land just under the intended integer. A canceled booking's fee keeps counting toward the class's total revenue instead of being excluded once it's canceled, deleting a class silently does nothing because the route compares a string ID against a numeric one, canceling a booking through the UI doesn't refresh the spots-available count until the page is manually reloaded even though the cancellation succeeds on the backend, rapidly double-clicking \"Book Class\" logs the same member twice, and a full class's attendee list clips off the right edge of the card instead of wrapping onto a new line."
+authors = [{ name = "Morgan Ellis" }]
+keywords = ["react", "express", "scheduling", "full-stack", "boundary-condition", "floating-point", "layout", "race-condition"]
+
+[metadata]
+category = "bug-fix"
+task_family = "full-stack-defect-bundle"
+source_repo = "fitclass"
+base_commit = "0c2ec9f81f9f2b380ed1606c353ba131091ba92d"
+fail_to_pass_count = 7
+pass_to_pass_count = 2
+skipped_meta_files = []
+
+[verifier]
+timeout_sec = 600.0
+user = "root"
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+user = "root"
+
+[solution]
+
+[solution.env]
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+gpu_types = []
+allow_internet = true
+
+[environment.env]

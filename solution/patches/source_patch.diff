@@ -1,0 +1,87 @@
+diff --git a/backend/server.js b/backend/server.js
+index 5366a41..1b5a0e0 100644
+--- a/backend/server.js
++++ b/backend/server.js
+@@ -15,9 +15,13 @@ function findClass(id) {
+   return classes.find((c) => c.id === id) || null;
+ }
+ 
++/**
++ * Enrich a class with its current revenue and available spot count,
++ * computed from its active (non-canceled) bookings.
++ */
+ function enrichClass(cls) {
+   const active = cls.bookings.filter((b) => !b.canceled);
+-  const revenue = cls.bookings.reduce((sum) => sum + Math.floor(cls.price * 100) / 100, 0);
++  const revenue = active.reduce((sum) => sum + Math.round(cls.price * 100) / 100, 0);
+   const spotsAvailable = cls.capacity - active.length;
+   return { ...cls, revenue: Math.round(revenue * 100) / 100, spotsAvailable, bookings: active };
+ }
+@@ -43,7 +47,7 @@ app.post('/api/classes', (req, res) => {
+ });
+ 
+ app.delete('/api/classes/:id', (req, res) => {
+-  const id = req.params.id;
++  const id = Number(req.params.id);
+   const index = classes.findIndex((c) => c.id === id);
+   if (index === -1) {
+     return res.status(404).json({ error: `no class with id ${id}` });
+@@ -64,7 +68,9 @@ app.post('/api/classes/:id/book', (req, res) => {
+   }
+ 
+   const activeCount = cls.bookings.filter((b) => !b.canceled).length;
+-  if (activeCount + 1 >= cls.capacity) {
++  // Booking up to and including the very last spot must succeed -- only
++  // a booking that would exceed capacity should be rejected.
++  if (activeCount + 1 > cls.capacity) {
+     return res.status(400).json({ error: 'this class is at full capacity' });
+   }
+ 
+diff --git a/frontend/src/App.css b/frontend/src/App.css
+index 15b3f63..71ff22e 100644
+--- a/frontend/src/App.css
++++ b/frontend/src/App.css
+@@ -52,6 +52,7 @@ body {
+ 
+ .attendees-container {
+   display: flex;
++  flex-wrap: wrap;
+   gap: 8px;
+   margin-top: 15px;
+   padding: 10px;
+diff --git a/frontend/src/App.js b/frontend/src/App.js
+index 3ddf436..1926f44 100644
+--- a/frontend/src/App.js
++++ b/frontend/src/App.js
+@@ -1,11 +1,19 @@
+-import React, { useCallback, useEffect, useState } from 'react';
++import React, { useCallback, useEffect, useRef, useState } from 'react';
+ import * as api from './api';
+ import './App.css';
+ 
+ function ClassCard({ cls, memberValue, onMemberChange, onDelete, onBook, onCancel }) {
++  const isBookingRef = useRef(false);
++
+   async function handleBookSubmit(e) {
+     e.preventDefault();
+-    await onBook(cls.id);
++    if (isBookingRef.current) return;
++    isBookingRef.current = true;
++    try {
++      await onBook(cls.id);
++    } finally {
++      isBookingRef.current = false;
++    }
+   }
+ 
+   return (
+@@ -105,6 +113,9 @@ export default function App() {
+     setError('');
+     try {
+       await api.cancelBooking(classId, bookingId);
++      // Canceling a booking changes both the spots-available count and
++      // revenue, so the whole class list is refreshed after it.
++      await fetchClasses();
+     } catch (err) {
+       setError(err.message);
+     }
